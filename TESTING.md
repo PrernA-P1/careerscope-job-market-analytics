@@ -13,6 +13,8 @@ All 15 page entrypoints were tested individually with Streamlit AppTest. Each di
 The tested entrypoints are `dashboard`, `profile`, `job_matching`, `live_jobs`, `job_market`, `skills_analysis`, `skill_gap`, `location_analysis`, `company_comparison`, `salary_analysis`, `career_simulator`, `excel_explorer`, `sql_analytics`, `powerbi` and `reports`.
 
 `pages/common.py` remains a helper module. It has no independent page entrypoint.
+Chromium also confirmed the helper is absent from navigation and the old
+`/common` URL returns to the dashboard.
 
 ## Running application
 

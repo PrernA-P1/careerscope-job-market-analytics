@@ -6,6 +6,7 @@ from database.db_manager import load
 from pages import dashboard, profile, job_matching, live_jobs, job_market, skills_analysis, skill_gap
 from pages import location_analysis, company_comparison, salary_analysis, career_simulator
 from pages import excel_explorer, sql_analytics, powerbi, reports
+from pages import common, career_readiness, admin_analytics
 
 
 @st.cache_data
@@ -22,6 +23,7 @@ routes = {
     'Salary Analytics': salary_analysis, 'Career What-If Simulator': career_simulator,
     'Excel Data Explorer': excel_explorer, 'SQL Analytics': sql_analytics, 'Power BI Integration': powerbi,
     'Reports and Downloads': reports,
+    'Common': common, 'Career Readiness Index': career_readiness, 'Admin Analytics': admin_analytics,
 }
 
 

@@ -8,6 +8,12 @@ The shared `workspace.py` now owns the existing sidebar, branding, theme, data l
 
 `pages/common.py` is a helper and remains unchanged. It should not be opened as a page.
 
+The main entrypoint now lists all 15 user-facing pages explicitly in Streamlit
+navigation. Built-in navigation is visible and `pages/common.py` is excluded.
+The CareerScope workspace sidebar remains visible. Keep
+`client.showSidebarNavigation = true` in `.streamlit/config.toml`.
+An old `/common` link was verified to return to the dashboard locally.
+
 ## Page verification
 
 Every row passed both a direct-entrypoint AppTest and a Chromium navigation check with Dark Workspace enabled.

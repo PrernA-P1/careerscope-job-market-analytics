@@ -53,6 +53,9 @@ def test_filters_and_summary(records):
 
 def test_database(db,records):
     assert len(query('SELECT * FROM job_records',db))==len(records)
+    loaded=load(db)
+    assert len(loaded)==len(records)
+    assert list(loaded.columns)==list(records.columns)
     for sql in QUERIES.values():
         assert not query(sql,db).empty
     with pytest.raises(sqlite3.Error):
