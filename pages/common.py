@@ -27,3 +27,21 @@ def money_column(df):
         if c in result:
             result[c]=result[c].map(inr)
     return result
+
+
+def render(df, profile, dark):
+    from analysis.job_analysis import summarize
+    from visualizations.charts import bar
+    heading('WORKSPACE / SHARED COMPONENTS', 'Common', 'Explore shared filters, cards, charts and tables using sample postings.')
+    group = st.selectbox('Group postings by', ['job_title', 'company', 'city', 'industry'])
+    values = st.multiselect('Filter groups', options(df, group))
+    selected = df[df[group].isin(values)] if values else df
+    cards([('Postings', f'{len(selected):,}'), ('Companies', str(selected.company.nunique()))])
+    summary = summarize(selected, group)
+    plot(bar(summary, group, 'postings', dark))
+    table(money_column(summary))
+
+
+if __name__ == '__main__':
+    from workspace import run_workspace
+    run_workspace('Common')

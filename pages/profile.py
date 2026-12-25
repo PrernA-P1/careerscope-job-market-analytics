@@ -47,6 +47,23 @@ def render(df, profile, dark):
         st.session_state.profile_revision=revision+1
         st.rerun()
     st.download_button('Download saved profile JSON',json.dumps(current(),indent=2),'career_profile.json','application/json')
+    st.subheader('Resume skill suggestions')
+    st.caption('Optional PDF, DOCX or TXT. Text is processed in memory for this session. Review suggestions before adding them.')
+    resume = st.file_uploader('Choose resume', type=['pdf','docx','txt'], key='resume_upload')
+    if resume is not None:
+        from utils.resume_reader import extract_skills
+        try:
+            suggestions = extract_skills(resume.getvalue(), resume.name)
+        except Exception:
+            st.warning('Could not read this file. Try a text-based PDF, DOCX or TXT file under 5 MB.')
+        else:
+            chosen = st.multiselect('Skills to add', suggestions, default=suggestions, key='resume_skills')
+            if not suggestions:
+                st.info('No supported skills found. Scanned PDFs may need manual entry.')
+            if st.button('Add selected skills to profile', disabled=not chosen):
+                st.session_state.career_profile = dict(current(), skills=sorted(set(current()['skills']) | set(chosen)))
+                st.session_state.profile_revision = revision + 1
+                st.rerun()
 
 
 if __name__ == '__main__':
