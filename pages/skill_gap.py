@@ -25,6 +25,16 @@ def render(df, profile, dark):
         table(relevant.groupby('company').size().reset_index(name='postings').sort_values('postings',ascending=False))
         table(relevant.groupby('city').size().reset_index(name='postings').sort_values('postings',ascending=False))
     st.caption('Coverage measures the union of skills in the role sample. It does not guarantee employment.')
+    from auth.auth_service import get_current_user
+    user = get_current_user()
+    if user and st.button('Save skill gap analysis to account', key='sg_save_btn'):
+        from database import platform_repo as repo
+        from utils.activity_logger import log_activity
+        cov = round(100.0 * matched / len(gap), 1) if len(gap) else 0.0
+        repo.add_analysis_history(user['user_id'], 'skill_gap', role,
+                                  {'matched': int(matched), 'missing': int(len(gap) - matched)}, score=cov)
+        log_activity(user['user_id'], 'skill_gap', 'Skill Gap Analyser', {'role': role, 'coverage_pct': cov})
+        st.success('Skill gap analysis saved to your account history.')
 
 
 

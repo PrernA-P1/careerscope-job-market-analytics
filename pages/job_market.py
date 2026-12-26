@@ -26,6 +26,16 @@ def render(df, profile, dark):
         return
     data=filter_jobs(df,filters,skills,low,high or None,str(dates[0]) if dates else None,
                      str(dates[-1]) if len(dates)>1 else None)
+    from utils.source_labels import attach_source_labels
+    data=attach_source_labels(data)
+    from auth.auth_service import get_current_user
+    user = get_current_user()
+    if user and (any(filters.values()) or skills or low or high or dates):
+        from utils.activity_logger import log_activity
+        sig = str((sorted((k, tuple(v)) for k, v in filters.items()), skills, low, high, str(dates)))
+        if st.session_state.get('_last_market_search_sig') != sig:
+            log_activity(user['user_id'], 'job_search', 'Job Market Analysis', {'results': int(len(data))})
+            st.session_state['_last_market_search_sig'] = sig
     st.write(f'{len(data):,} matching postings')
     if not data.empty:
         plot(bar(summarize(data,'job_title'),'postings','job_title',dark))

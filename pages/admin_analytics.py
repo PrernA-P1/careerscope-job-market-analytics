@@ -7,7 +7,7 @@ from visualizations.charts import style
 def render(df, profile, dark):
     heading('MARKET / AGGREGATE ANALYTICS', 'Admin Analytics',
             'Public demonstration of aggregate posting statistics. No user administration is available.')
-    st.info('Prerna Super Admin access is not implemented. This view contains only sample market aggregates.')
+    st.info('Public sample market aggregates are shown below. Authorized administrators can open **Prerna Super Admin** from the sidebar.')
     cards([('Postings', f'{len(df):,}'), ('Companies', str(df.company.nunique())),
            ('Cities', str(df.city.nunique())), ('Industries', str(df.industry.nunique()))])
     dimension = st.selectbox('Summarize by', ['source', 'industry', 'city', 'work_mode'])

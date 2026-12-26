@@ -37,9 +37,17 @@ def render(df, profile, dark):
         employment=st.selectbox('Employment type',TYPES,index=TYPES.index(p['employment']),key=key('type'))
         saved=st.form_submit_button('Save profile',type='primary')
     if saved:
-        st.session_state.career_profile=dict(name=name,education=education,degree=degree,graduation_year=year,
+        updated_prof=dict(name=name,education=education,degree=degree,graduation_year=year,
             level=level,experience=exp,skills=sorted(set(skills+[s.strip() for s in extra.split(',') if s.strip()])),
             roles=roles,locations=locations,modes=modes,salary=salary,employment=employment)
+        st.session_state.career_profile=updated_prof
+        from auth.auth_service import get_current_user
+        user = get_current_user()
+        if user:
+            from database import platform_repo as repo
+            from utils.activity_logger import log_activity
+            repo.save_profile(user['user_id'], updated_prof)
+            log_activity(user['user_id'], 'profile_update', 'My Profile', {'skills_count': len(updated_prof['skills'])})
         st.session_state.profile_revision=revision+1
         st.rerun()
     if st.button('Reset profile'):

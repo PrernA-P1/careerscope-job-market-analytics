@@ -20,6 +20,14 @@ def render(df, profile, dark):
     if st.button('Save snapshot to this session'):
         history = st.session_state.setdefault('readiness_history', [])
         history.append(dict(role=role, **result))
+        from auth.auth_service import get_current_user
+        user = get_current_user()
+        if user:
+            from database import platform_repo as repo
+            from utils.activity_logger import log_activity
+            repo.add_analysis_history(user['user_id'], 'readiness', role, result, score=result['index'])
+            log_activity(user['user_id'], 'readiness_check', 'Career Readiness Index', {'role': role, 'index': result['index']})
+            st.success('Snapshot also saved to your account history.')
     if st.session_state.get('readiness_history'):
         st.subheader('Session snapshots')
         table(pd.DataFrame(st.session_state.readiness_history))

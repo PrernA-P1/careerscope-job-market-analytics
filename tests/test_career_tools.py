@@ -30,9 +30,19 @@ def test_readiness():
     assert readiness(jobs.iloc[:0], {}) is None
 
 
+from unittest.mock import patch
+
+
 def test_new_sections():
-    app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=180).run()
-    for route in ['Common', 'Career Readiness Index', 'Admin Analytics']:
-        app.sidebar.radio[0].set_value(route).run()
-        assert not app.exception
-        assert route in [t.value for t in app.title]
+    fake_user = {
+        'user_id': 9999, 'username': 'test_seeker', 'role': 'user', 'is_active': 1,
+        'must_change_password': 0, 'created_at': '2026-12-25T00:00:00+00:00',
+        'last_login_at': '2026-12-25T00:00:00+00:00', 'login_count': 1,
+        'updated_at': '2026-12-25T00:00:00+00:00',
+    }
+    with patch('auth.auth_service.get_authenticated_user', return_value=fake_user):
+        app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=180).run()
+        for route in ['Common', 'Career Readiness Index', 'Admin Analytics']:
+            app.sidebar.radio[0].set_value(route).run()
+            assert not app.exception
+            assert route in [t.value for t in app.title]
